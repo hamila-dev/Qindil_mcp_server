@@ -1,2 +1,4 @@
 # Qindil_mcp_server
-<img width="512" height="512" alt="qandil-avatar-512 (1)" src="https://github.com/user-attachments/assets/c485d05c-aa20-417b-b345-21f317f21e07" />
+<p align="center">
+  <img src="qandil-avatat-512(1).png" alt="Misbeh logo" width="100" />
+</p>
