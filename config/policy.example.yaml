@@ -1,0 +1,33 @@
+# Example policy with made-up numbers, so anyone can run Qindil locally.
+#
+# For real use, copy this file to config/private/policy.yaml (git-ignored), set
+# your own values, and point QINDIL_POLICY_FILE at it. Production refuses to
+# start with this example. A typo in a key also stops the server.
+
+plans:
+  free:
+    monthly_calls: 100
+  paid:
+    monthly_calls: 1000
+default_plan: free # for a member whose plan is unknown
+
+rate_limit_per_minute: 30 # per member
+max_results: 25 # per list
+
+limit_message: >-
+  You have reached this month's limit for AI apps on your plan.
+
+masking:
+  phone_visible_last: 3 # digits left at the end of a phone number
+  email_show_domain: true
+  address_mode: hidden # hidden | city_only
+
+# Extra patterns for free text, as LABEL: regex. Keep local ones private.
+extra_pii_patterns: {}
+
+# Also hide people's names inside free text. Needs QINDIL_PII_MODEL_ID.
+redact_names_in_free_text: false
+
+# Kill switches. Restart to apply.
+disabled_tools: [] # for example: [schedule_followup]
+blocked_clients: [] # client ids of AI apps
