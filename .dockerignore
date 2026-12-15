@@ -1,0 +1,9 @@
+# Send only what the image needs.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!LICENSE
+!src
+!config/policy.example.yaml
+**/__pycache__

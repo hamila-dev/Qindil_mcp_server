@@ -1,0 +1,51 @@
+# Production on one machine: HTTPS (Caddy), Qindil and Redis.
+#
+#   docker compose --env-file .env -f deploy/compose.prod.yaml up -d --build
+#
+# Needs .env and config/private/policy.yaml in the project folder. Neither is in Git.
+name: qindil
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      QINDIL_DOMAIN: ${QINDIL_DOMAIN:?set it in .env, for example mcp.example.com}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      qindil: { condition: service_healthy }
+
+  qindil:
+    build: ..
+    restart: unless-stopped
+    env_file: [../.env]
+    environment:
+      QINDIL_ENVIRONMENT: prod
+      QINDIL_BASE_URL: https://${QINDIL_DOMAIN}
+      QINDIL_REDIS_URL: redis://redis:6379/0
+      QINDIL_POLICY_FILE: /app/config/private/policy.yaml
+    volumes:
+      - ../config/private/policy.yaml:/app/config/private/policy.yaml:ro
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      redis: { condition: service_healthy }
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    # Keep the monthly quota counters across restarts.
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redis-data:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  caddy-data:
+  redis-data:
