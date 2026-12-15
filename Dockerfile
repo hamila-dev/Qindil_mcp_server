@@ -16,6 +16,12 @@ COPY src ./src
 RUN uv sync --locked --no-editable
 
 FROM python:3.13-slim-trixie
+# Debian's security fixes land here before the base image is rebuilt. The server
+# never installs anything, so pip (and the old packages inside it) can go.
+RUN apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/* \
+ && python -m pip uninstall -y --root-user-action=ignore pip
 RUN groupadd --system --gid 999 app \
  && useradd --system --gid 999 --uid 999 --no-create-home app
 COPY --from=builder /app/.venv /app/.venv
